@@ -1,73 +1,52 @@
 # Code Review Summary Report: Boggle Solver
 
-**Eltonte Leonard** · CSCI 375 Software Engineering · Starter Project #3
+Eltonte Leonard · CSCI 375 Software Engineering · Starter Project #3
 Code review partner: Dean Kuiate
 
 ## 1. Overview
 
-This assignment followed a team-style workflow for my Boggle solver from Assignment #2. I put the solver in my own subfolder on a branch (`eltonte-leonard-review`) and opened a pull request (PR #26) into `main`. My partner, Dean Kuiate, reviewed my code, and I reviewed his (PR #11). Next I updated my solver based on his feedback, keeping the earlier version as `boggle_solver.py.orig`. Last, I ran the pycodestyle linter on my solver and my unit tests in Codio and fixed every style problem it found.
+I put my Boggle solver from Assignment #2 on its own branch (eltonte-leonard-review) and opened a pull request (PR #26). Dean Kuiate reviewed my code and I reviewed his (PR #11). I then updated my solver based on his feedback, keeping the old version as boggle_solver.py.orig, and used pycodestyle in Codio to fix all style problems. Dean was not in the class GitHub organization, so he could not be assigned as a formal reviewer. Because the repository is public, he left his review as comments on my PR instead.
 
-Dean had not been added to the CSCI-375 GitHub organization, so GitHub would not let me assign him as a formal reviewer. Because the repository is public, he could still leave inline review comments. I added a comment to my PR saying he was my assigned reviewer.
-
-My solver uses depth-first search (DFS). It starts at every tile and follows neighboring tiles, including diagonals, using each tile at most once per word. It handles two-letter tiles like "Qu" and "St", ignores case, counts only words of 3 or more letters, and returns each word the way it was written in the dictionary.
+My solver uses depth-first search from every tile, moving to neighboring tiles (including diagonals) and using each tile once per word. It handles "Qu" and "St" tiles, ignores case, and only counts words of 3 or more letters.
 
 ## 2. Feedback I Received
 
-Dean said the solution was solid and that efficiency on larger dictionaries was the main thing holding it back. His inline comments were:
-
-- **Speed.** At every step of the search, my code looped over the whole dictionary and called `.upper()` on every word. He suggested uppercasing the words once in `setDictionary` and using a set (or a trie) for prefix checks.
-- **Duplicate check.** `matched_word not in self.solution` searches the whole list every time. He suggested keeping found words in a set.
-- **Documentation.** He asked for docstrings, especially to explain the format of the grid.
-- **Test words in `main()`.** He suggested a comment explaining which dictionary words are left out on purpose. He named "egg" and "stqura". When I checked, "stqura" can be spelled on the grid. The words that are actually missing on purpose are "arty", "egg" and "not", so my comment names those.
+- Speed: my code looped over the whole dictionary and uppercased every word at each step of the search. Dean suggested uppercasing once and using a set for prefix checks.
+- Duplicates: checking whether a word was already in the solution list is a linear search. He suggested a set.
+- Documentation: he asked for docstrings, especially explaining the grid format.
+- Test words: he asked for a comment on which words in main() can't be found on purpose. He named "stqura", but that word can be spelled on the grid. The words actually left out on purpose are "arty", "egg" and "not", so my comment names those.
 
 ## 3. Feedback I Gave
 
-I reviewed Dean's solver, using "we" and asking questions instead of giving orders. My inline comments were:
+- Input checking: Dean's dictionary check didn't make sure each entry was a string, so an entry like None would crash. I asked if we could check each entry the way his grid check does.
+- Magic number: I suggested a named constant like MIN_WORD_LENGTH instead of a bare 3.
+- Output: his solver returned lowercased words from a set. I asked whether this would fail tests expecting the original spelling, and whether sorting the result would make the order predictable.
 
-- **Edge case in input checking.** The dictionary check only made sure the dictionary was a non-empty list. An entry like `None` would crash when `.lower()` was called on it. I asked whether we could also check that every entry is a string, like his grid check does for tiles.
-- **Magic number.** The minimum word length `3` appeared directly in the code. I suggested a named constant like `MIN_WORD_LENGTH` to make the rule clearer and easier to change.
-- **Output spelling and order.** His solver lowercased words and collected them in a set. I asked whether a word like "ABEF" would come back as "abef" and fail tests that expect the original spelling. I also asked whether `sorted(found)` would make the output order predictable.
-
-In my summary, I praised his prefix set, which keeps the search fast by stopping paths that can't lead to any word.
+I also praised his prefix set, which keeps the search fast.
 
 ## 4. Improvements I Implemented
 
-- **Precomputed lookups.** `setDictionary` now uppercases each word once. It builds a dictionary from each uppercase word to the word as written, plus a set of every prefix of every word. The search does one set lookup per step instead of looping over the dictionary, and stops right away when no word starts with the current path.
-- **Set for found words.** Words already found are kept in a set, so the duplicate check is fast. The solution list still keeps the order in which words were found.
-- **Named constant.** The minimum word length is now `MIN_WORD_LENGTH = 3`, the same fix I suggested to Dean.
-- **Docstrings and comments.** I added a class docstring explaining the grid format, the "Qu"/"St" tiles and the matching rules, and docstrings on every public method. I also added the comment in `main()` about the words left out on purpose.
-- **Fewer helper methods.** I removed the two helpers that looped over the dictionary, because the precomputed lookups replace them.
+- The dictionary is now uppercased once. The solver builds a set of every prefix and a lookup from each uppercase word to its original spelling, so each search step is a single set lookup instead of a loop over the dictionary.
+- Found words are tracked in a set, so the duplicate check is fast.
+- The minimum word length is now the constant MIN_WORD_LENGTH.
+- I added docstrings and the comment in main() about the words left out on purpose.
 
-With a 20,000-word dictionary, solving one 4x4 grid dropped from about 1.54 seconds to about 0.02 seconds.
+With a 20,000-word dictionary, solving one grid went from about 1.54 seconds to about 0.02 seconds.
 
 ## 5. Static Analysis Results
 
-pycodestyle found **51 problems** in my original solver. Most were E111 (indents that are not a multiple of four), because I had used 2-space indents. The others were:
+pycodestyle found 51 problems in my original solver, mostly from using 2-space indents. The rest were missing spaces after commas, lines over 79 characters, wrong blank-line spacing and a missing final newline. My test file had 43 problems of the same kinds. I used autopep8 for most fixes and fixed long lines by hand.
 
-- missing spaces after commas
-- lines over 79 characters
-- the wrong number of blank lines around functions and methods
-- a missing newline at the end of the file
-
-I used autopep8 for the indentation and spacing, then wrapped the long lines by hand.
-
-My test file `tests.py` had **43 problems**: 2-space indents, blank lines containing spaces, a space before a parenthesis, comments without a space after `#`, and missing blank lines between classes. One problem needed care. pycodestyle reports E402 when an import is not at the top of the file. My tests must add the Codio workspace to `sys.path` before importing `Boggle`. autopep8 moved the import above that line, which could break the import when tests run from another folder. I moved it back and marked it `# noqa: E402` to show the order is on purpose. Both files now report **0 problems**.
+One automatic fix caused a problem. autopep8 moved the import of Boggle above the line that adds the Codio workspace to the path, which could break the tests. I moved it back and marked it as intentional. Both files now have 0 problems.
 
 ## 6. Regression Testing
 
-After each round of changes, I checked that nothing broke:
+- I ran the old and new solvers on 1,000 random grids and dictionaries. They returned the same words in the same order every time.
+- All 26 of my unit tests pass.
+- I reran the Codio autograder checks after the final fixes.
 
-- I ran the old and new solvers side by side on **1,000 random grids and dictionaries**, including "Qu"/"St" tiles, non-square grids and mixed-case words. They returned the same words in the same order every time.
-- The output of `main()` is identical before and after.
-- All **26 of my unit tests** pass. They cover grids from 1x1 to 15x15, empty grids, words shorter than 3 letters, diagonal paths, tiles that can't be reused, duplicate paths and "Qu"/"St" words.
-- I reran the Codio autograder checks for the solver, the unit tests and the instructor's tests after the final fixes.
-
-Running the tests after the formatting changes paid off. A small edit while fixing style pushed one comment to 80 characters, and running pycodestyle again caught it.
+Rerunning pycodestyle after every change also caught one comment that a later edit had pushed to 80 characters.
 
 ## 7. Reflection
 
-This project showed me that code review catches problems that tests don't. My solver passed all my tests, but Dean pointed out that it would slow down badly on a real dictionary. I hadn't thought about that, because my test dictionaries were small. Fixing it made the solver about 75 times faster without changing what it returns.
-
-Reviewing Dean's code was useful too. Explaining my suggestions as questions made me double-check that each one was right before I posted it. I also learned that a reviewer can be wrong: one of the words in his comment can actually be spelled on the board, so I checked before changing my code.
-
-The linter made style a checklist instead of a matter of opinion, and autopep8 fixed most of it quickly. It also showed me that automatic fixes still need checking: one "fix" moved an import in a way that could break the tests. In general, I learned to save the original, change one thing at a time, and rerun the tests after every change.
+Code review caught a problem my tests didn't. My solver passed all my tests, but Dean noticed it would be slow on a real dictionary, because my test dictionaries were small. Fixing it made the solver about 75 times faster without changing its results. Reviewing Dean's code taught me to phrase suggestions as questions and to double-check them before posting. I also learned to check a reviewer's comments, since one of Dean's examples turned out to be wrong. The linter made style easy to fix, but I learned that automatic fixes still need testing afterward.
