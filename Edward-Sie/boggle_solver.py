@@ -1,20 +1,29 @@
 class Boggle:
+    """Find valid dictionary words on a Boggle board."""
+
     def __init__(self, grid, dictionary):
         self.grid = grid
         self.dictionary = dictionary
         self.solutions = []
 
     def getSolution(self):
+        """Return valid words found through depth-first search."""
         self.solutions = []
 
         # Validating the grid and dictionary.
-        if not isinstance(self.grid, list) or not isinstance(self.dictionary, list):
+        if (
+            not isinstance(self.grid, list)
+            or not isinstance(self.dictionary, list)
+        ):
             return self.solutions
 
         if len(self.grid) == 0 or len(self.dictionary) == 0:
             return self.solutions
 
-        if not all(isinstance(row, list) and len(row) > 0 for row in self.grid):
+        if not all(
+            isinstance(row, list) and len(row) > 0
+            for row in self.grid
+        ):
             return self.solutions
 
         # Ensuring boggle board is rectangular
@@ -22,7 +31,7 @@ class Boggle:
 
         if not all(len(row) == num_cols for row in self.grid):
             return self.solutions
-#Keeping Grid cells and dictionary words as strings.
+        # Ensure grid cells and dictionary words are strings.
         if not all(isinstance(cell, str) and cell != ""
                    for row in self.grid for cell in row):
             return self.solutions
@@ -45,8 +54,8 @@ class Boggle:
         if not norm_dict:
             return self.solutions
 
-        # Building prefixes beforehand to stop DFS early when a path cannot form
-        # any dictionary word.
+        # Build prefixes to stop DFS early when a path
+        # cannot form any dictionary word.
         prefixes = set()
 
         for word in norm_dict:
@@ -57,6 +66,11 @@ class Boggle:
         num_rows = len(norm_grid)
 
         def dfs(row, col, current_word, visited):
+            """Explore adjacent tiles without reusing a tile.
+
+            Stop early when the current word is not a valid prefix.
+            Backtrack after exploring neighboring positions.
+            """
             tile = norm_grid[row][col]
             next_word = current_word + tile
 
@@ -107,15 +121,24 @@ class Boggle:
         return self.solutions
 
 
-
-
-
 def main():
-    grid = [["T", "W", "Y", "R"], ["E", "N", "P", "H"],["G", "Z", "Qu", "R"],["O", "N", "T", "A"]]
-    dictionary = ["art", "ego", "gent", "get", "net", "new", "newt", "prat", "pry", "qua", "quart", "quartz", "rat", "tar", "tarp", "ten", "went", "wet", "arty", "rhr", "not", "quar"]
-    
+    grid = [
+        ["T", "W", "Y", "R"],
+        ["E", "N", "P", "H"],
+        ["G", "Z", "Qu", "R"],
+        ["O", "N", "T", "A"]
+    ]
+
+    dictionary = [
+        "art", "ego", "gent", "get", "net", "new",
+        "newt", "prat", "pry", "qua", "quart",
+        "quartz", "rat", "tar", "tarp", "ten",
+        "went", "wet", "arty", "rhr", "not", "quar"
+    ]
+
     mygame = Boggle(grid, dictionary)
     print(mygame.getSolution())
+
 
 if __name__ == "__main__":
     main()

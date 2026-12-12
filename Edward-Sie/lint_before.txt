@@ -1,0 +1,18 @@
+boggle_solver.py:11:80: E501 line too long (84 > 79 characters)
+boggle_solver.py:17:80: E501 line too long (80 > 79 characters)
+boggle_solver.py:25:1: E265 block comment should start with '# '
+boggle_solver.py:48:80: E501 line too long (80 > 79 characters)
+boggle_solver.py:113:1: E303 too many blank lines (5)
+boggle_solver.py:114:55: E231 missing whitespace after ','
+boggle_solver.py:114:77: E231 missing whitespace after ','
+boggle_solver.py:114:80: E501 line too long (98 > 79 characters)
+boggle_solver.py:115:80: E501 line too long (183 > 79 characters)
+boggle_solver.py:116:1: W293 blank line contains whitespace
+boggle_solver.py:120:1: E305 expected 2 blank lines after class or function definition, found 1
+test_boggle_solver.py:6:1: E402 module level import not at top of file
+test_boggle_solver.py:129:7: E111 indentation is not a multiple of 4
+test_boggle_solver.py:135:7: E111 indentation is not a multiple of 4
+test_boggle_solver.py:137:7: E111 indentation is not a multiple of 4
+test_boggle_solver.py:139:7: E111 indentation is not a multiple of 4
+test_boggle_solver.py:141:7: E111 indentation is not a multiple of 4
+test_boggle_solver.py:144:5: E303 too many blank lines (2)
